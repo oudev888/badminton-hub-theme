@@ -6,12 +6,17 @@ import ReactDOM from "react-dom/client";
 import { routeTree } from "./routeTree.gen";
 
 import "./styles.css";
+import { Provider } from "react-redux";
+import { AuthProvider, useAuth } from "./hook/useAuth.tsx";
 import reportWebVitals from "./reportWebVitals.ts";
+import store from "./store.ts";
 
 // Create a new router instance
 const router = createRouter({
 	routeTree,
-	context: {},
+	context: {
+		auth: undefined,
+	},
 	defaultPreload: "intent",
 	scrollRestoration: true,
 	defaultStructuralSharing: true,
@@ -25,13 +30,28 @@ declare module "@tanstack/react-router" {
 	}
 }
 
+function InnerApp() {
+	const auth = useAuth();
+	return <RouterProvider router={router} context={{ auth }} />;
+}
+
+function App() {
+	return (
+		<AuthProvider>
+			<InnerApp />
+		</AuthProvider>
+	);
+}
+
 // Render the app
 const rootElement = document.getElementById("app");
 if (rootElement && !rootElement.innerHTML) {
 	const root = ReactDOM.createRoot(rootElement);
 	root.render(
 		<StrictMode>
-			<RouterProvider router={router} />
+			<Provider store={store}>
+				<App />
+			</Provider>
 		</StrictMode>,
 	);
 }
