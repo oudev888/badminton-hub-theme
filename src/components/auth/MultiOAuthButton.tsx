@@ -4,6 +4,7 @@ import sleep from "@/shared/utils/sleep";
 import { getButtonText, type Mode } from "@/utils/buttonText";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { FirebaseAuthService } from "@/infrastructure/repositories/FirebaseAuthService";
+import { useAuth } from "@/hook/useAuth";
 import Button from "../button/Button";
 
 interface MultiOAuthButtonProps {
@@ -13,6 +14,7 @@ interface MultiOAuthButtonProps {
 export const MultiOAuthButton = ({ mode }: MultiOAuthButtonProps) => {
   const router = useRouter();
   const navigate = useNavigate();
+  const { login } = useAuth();
   const authService = new FirebaseAuthService();
 
   // state
@@ -27,8 +29,12 @@ export const MultiOAuthButton = ({ mode }: MultiOAuthButtonProps) => {
   const handleLogin = async () => {
     try {
       setEmailLoading(true);
-      await authService.signIn(email, password);
+      const userCredential = await authService.signIn(email, password);
+      // Update auth context
+      await login(userCredential.user.email || userCredential.user.uid);
       toast("Login successful!");
+      // Redirect to dashboard after successful login
+      navigate({ to: "/dashboard" });
     } catch (error) {
       console.error("Login error:", error);
       toast("Login failed. Please check your credentials.");
@@ -40,7 +46,9 @@ export const MultiOAuthButton = ({ mode }: MultiOAuthButtonProps) => {
   const handleRegister = async () => {
     try {
       setEmailLoading(true);
-      await authService.signUp(email, password);
+      const userCredential = await authService.signUp(email, password);
+      // Update auth context
+      await login(userCredential.user.email || userCredential.user.uid);
       toast("Registration successful!");
     } catch (error) {
       console.error("Registration error:", error);
@@ -53,8 +61,12 @@ export const MultiOAuthButton = ({ mode }: MultiOAuthButtonProps) => {
   const handleGoogleLogin = async () => {
     try {
       setGoogleLoading(true);
-      await authService.signInWithGoogle();
+      const userCredential = await authService.signInWithGoogle();
+      // Update auth context
+      await login(userCredential.user.email || userCredential.user.uid);
       toast.success("Logged in with Google!");
+      // Redirect to dashboard after successful Google login
+      navigate({ to: "/dashboard" });
     } catch (error) {
       console.error("Google login error:", error);
       toast("Google login failed. Please try again.");
@@ -66,8 +78,12 @@ export const MultiOAuthButton = ({ mode }: MultiOAuthButtonProps) => {
   const handleFacebookLogin = async () => {
     try {
       setFacebookLoading(true);
-      await authService.signInWithFacebook();
+      const userCredential = await authService.signInWithFacebook();
+      // Update auth context
+      await login(userCredential.user.email || userCredential.user.uid);
       toast("Logged in with Facebook!");
+      // Redirect to dashboard after successful Facebook login
+      navigate({ to: "/dashboard" });
     } catch (error) {
       console.error("Facebook login error:", error);
       toast("Facebook login failed. Please try again.");

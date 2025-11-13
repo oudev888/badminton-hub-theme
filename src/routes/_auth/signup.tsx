@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { registerSchema, type RegisterFormData } from "@/schemas/authSchema";
 import { z } from "zod";
 import { LogoMain, ArrowLeftIcon } from "@/components/icons";
@@ -559,6 +559,15 @@ function LoadingStep() {
 
 // Success Step
 function SuccessStep() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      navigate({ to: "/dashboard" });
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [navigate]);
+
   return (
     <div className="flex flex-col items-center justify-center py-16">
       <div className="w-24 h-24 mb-8 bg-green-500 rounded-full flex items-center justify-center">
@@ -580,6 +589,13 @@ function SuccessStep() {
         สำเร็จแล้ว!
       </h2>
       <p className="text-white/80 text-center text-lg">ยินดีต้อนรับ</p>
+      <button
+        type="button"
+        className="btn btn-primary mt-6"
+        onClick={() => navigate({ to: "/dashboard" })}
+      >
+        ไปที่แดชบอร์ดทันที
+      </button>
     </div>
   );
 }

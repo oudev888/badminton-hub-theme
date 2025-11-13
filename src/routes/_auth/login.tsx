@@ -2,7 +2,7 @@
 import { MultiOAuthButton } from "@/components/auth/MultiOAuthButton";
 import { Input } from "@/components/input/Input";
 import { selectName, setMember } from "@/infrastructure/store/memberSlice";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { useState } from "react";
 import { loginSchema, type LoginFormData } from "@/schemas/authSchema";
@@ -11,6 +11,7 @@ import { getButtonText } from "@/utils";
 import Checkbox from "@/components/checkbox/CheckBox";
 import Button from "@/components/button/Button";
 import { LogoMain } from "@/components/icons/LogoMain";
+import { useAuth } from "@/hook/useAuth";
 
 export const Route = createFileRoute("/_auth/login")({
   component: RouteComponent,
@@ -19,6 +20,8 @@ export const Route = createFileRoute("/_auth/login")({
 function RouteComponent() {
   const member = useSelector(selectName);
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { login } = useAuth();
   //   state
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -67,6 +70,10 @@ function RouteComponent() {
       // Here you would call your login API
       console.log("Valid form data:", result.data);
       // await loginAPI(result.data);
+      // Update auth context with user info
+      await login(email);
+      // On successful login, redirect to dashboard
+      navigate({ to: "/dashboard" });
     } catch (error) {
       console.error("Login failed:", error);
     } finally {
