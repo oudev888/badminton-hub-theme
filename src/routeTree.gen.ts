@@ -16,6 +16,8 @@ import { Route as ProtectedDashboardRouteImport } from './routes/_protected/dash
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as AuthMainRouteImport } from './routes/_auth/main'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
+import { Route as ProtectedProfileIndexRouteImport } from './routes/_protected/profile/index'
+import { Route as ProtectedProfileEditRouteImport } from './routes/_protected/profile/edit'
 
 const ProtectedRoute = ProtectedRouteImport.update({
   id: '/_protected',
@@ -50,6 +52,16 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => AuthRoute,
 } as any)
+const ProtectedProfileIndexRoute = ProtectedProfileIndexRouteImport.update({
+  id: '/profile/',
+  path: '/profile/',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedProfileEditRoute = ProtectedProfileEditRouteImport.update({
+  id: '/profile/edit',
+  path: '/profile/edit',
+  getParentRoute: () => ProtectedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -57,6 +69,8 @@ export interface FileRoutesByFullPath {
   '/main': typeof AuthMainRoute
   '/signup': typeof AuthSignupRoute
   '/dashboard': typeof ProtectedDashboardRoute
+  '/profile/edit': typeof ProtectedProfileEditRoute
+  '/profile': typeof ProtectedProfileIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -64,6 +78,8 @@ export interface FileRoutesByTo {
   '/main': typeof AuthMainRoute
   '/signup': typeof AuthSignupRoute
   '/dashboard': typeof ProtectedDashboardRoute
+  '/profile/edit': typeof ProtectedProfileEditRoute
+  '/profile': typeof ProtectedProfileIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -74,12 +90,28 @@ export interface FileRoutesById {
   '/_auth/main': typeof AuthMainRoute
   '/_auth/signup': typeof AuthSignupRoute
   '/_protected/dashboard': typeof ProtectedDashboardRoute
+  '/_protected/profile/edit': typeof ProtectedProfileEditRoute
+  '/_protected/profile/': typeof ProtectedProfileIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/main' | '/signup' | '/dashboard'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/main'
+    | '/signup'
+    | '/dashboard'
+    | '/profile/edit'
+    | '/profile'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/main' | '/signup' | '/dashboard'
+  to:
+    | '/'
+    | '/login'
+    | '/main'
+    | '/signup'
+    | '/dashboard'
+    | '/profile/edit'
+    | '/profile'
   id:
     | '__root__'
     | '/'
@@ -89,6 +121,8 @@ export interface FileRouteTypes {
     | '/_auth/main'
     | '/_auth/signup'
     | '/_protected/dashboard'
+    | '/_protected/profile/edit'
+    | '/_protected/profile/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -148,6 +182,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_protected/profile/': {
+      id: '/_protected/profile/'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProtectedProfileIndexRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/profile/edit': {
+      id: '/_protected/profile/edit'
+      path: '/profile/edit'
+      fullPath: '/profile/edit'
+      preLoaderRoute: typeof ProtectedProfileEditRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
   }
 }
 
@@ -167,10 +215,14 @@ const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
 interface ProtectedRouteChildren {
   ProtectedDashboardRoute: typeof ProtectedDashboardRoute
+  ProtectedProfileEditRoute: typeof ProtectedProfileEditRoute
+  ProtectedProfileIndexRoute: typeof ProtectedProfileIndexRoute
 }
 
 const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedDashboardRoute: ProtectedDashboardRoute,
+  ProtectedProfileEditRoute: ProtectedProfileEditRoute,
+  ProtectedProfileIndexRoute: ProtectedProfileIndexRoute,
 }
 
 const ProtectedRouteWithChildren = ProtectedRoute._addFileChildren(

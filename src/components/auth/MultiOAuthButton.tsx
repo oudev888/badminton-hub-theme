@@ -2,7 +2,7 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import sleep from "@/shared/utils/sleep";
 import { getButtonText, type Mode } from "@/utils/buttonText";
-import { useNavigate, useRouter } from "@tanstack/react-router";
+import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { FirebaseAuthService } from "@/infrastructure/repositories/FirebaseAuthService";
 import { useAuth } from "@/hook/useAuth";
 import Button from "../button/Button";
@@ -16,6 +16,16 @@ export const MultiOAuthButton = ({ mode }: MultiOAuthButtonProps) => {
   const navigate = useNavigate();
   const { login } = useAuth();
   const authService = new FirebaseAuthService();
+  
+  // Try to get redirect parameter, fallback to dashboard if not available
+  let redirectTo = '/dashboard';
+  try {
+    const search = useSearch({ from: '/_auth/login' });
+    redirectTo = search.redirect || '/dashboard';
+  } catch {
+    // If not on login route, use default dashboard
+    redirectTo = '/dashboard';
+  }
 
   // state
   const [email, setEmail] = useState("");
@@ -33,8 +43,8 @@ export const MultiOAuthButton = ({ mode }: MultiOAuthButtonProps) => {
       // Update auth context
       await login(userCredential.user.email || userCredential.user.uid);
       toast("Login successful!");
-      // Redirect to dashboard after successful login
-      navigate({ to: "/dashboard" });
+      // Redirect to intended page after successful login
+      navigate({ to: redirectTo });
     } catch (error) {
       console.error("Login error:", error);
       toast("Login failed. Please check your credentials.");
@@ -65,8 +75,8 @@ export const MultiOAuthButton = ({ mode }: MultiOAuthButtonProps) => {
       // Update auth context
       await login(userCredential.user.email || userCredential.user.uid);
       toast.success("Logged in with Google!");
-      // Redirect to dashboard after successful Google login
-      navigate({ to: "/dashboard" });
+      // Redirect to intended page after successful Google login
+      navigate({ to: redirectTo });
     } catch (error) {
       console.error("Google login error:", error);
       toast("Google login failed. Please try again.");
@@ -82,8 +92,8 @@ export const MultiOAuthButton = ({ mode }: MultiOAuthButtonProps) => {
       // Update auth context
       await login(userCredential.user.email || userCredential.user.uid);
       toast("Logged in with Facebook!");
-      // Redirect to dashboard after successful Facebook login
-      navigate({ to: "/dashboard" });
+      // Redirect to intended page after successful Facebook login
+      navigate({ to: redirectTo });
     } catch (error) {
       console.error("Facebook login error:", error);
       toast("Facebook login failed. Please try again.");

@@ -1,5 +1,8 @@
 import React, { useState } from "react";
+import { Input as ShadcnInput } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { EyeIcon, EyeSlashIcon } from "@/components/icons";
+import { cn } from "@/lib/utils";
 
 interface InputProps {
   id?: string;
@@ -60,65 +63,38 @@ export const Input: React.FC<InputProps> = ({
 
   const actualType =
     type === "password" && showPasswordToggle && showPassword ? "text" : type;
+
   const getVariantClasses = () => {
-    // border border-gray-300
     switch (variant) {
       case "rounded":
-        return "rounded-lg  bg-[#FAFAFF] focus:ring-indigo-300 focus:border-indigo-300";
+        return "rounded-lg bg-[#FAFAFF]";
       case "outlined":
-        return "rounded-md border-2 border-gray-300 bg-[#FAFAFF] focus:ring-indigo-300 focus:border-indigo-300";
+        return "rounded-md border-2 bg-[#FAFAFF]";
       case "filled":
-        return "rounded-md bg-[#FAFAFF] border border-gray-300 focus:ring-indigo-300 focus:border-indigo-300 focus:bg-white";
+        return "rounded-md bg-[#FAFAFF] focus:bg-white";
       default:
-        return "appearance-none rounded-none relative block border border-gray-300 bg-[#FAFAFF] focus:outline-none focus:ring-indigo-300 focus:border-indigo-300 focus:z-10";
+        return "rounded-none bg-[#FAFAFF]";
     }
   };
 
   const getSizeClasses = () => {
     switch (size) {
       case "sm":
-        return "px-2 py-1 text-sm";
+        return "h-8 px-2 py-1 text-sm";
       case "lg":
-        return "px-4 py-3 text-lg";
+        return "h-11 px-4 py-3 text-lg";
       default:
-        return "px-3 py-2 text-sm";
+        return "h-9 px-3 py-2";
     }
   };
-
-  const baseClasses = `
-    input
-    w-full
-    placeholder-gray-500
-    text-gray-900
-    disabled:bg-gray-100
-    disabled:text-gray-500
-    disabled:cursor-not-allowed
-     focus:outline-none 
-    transition-colors
-    duration-200
-    ${getVariantClasses()}
-    ${getSizeClasses()}
-    ${error ? "border-red-500 focus:border-red-500 focus:ring-red-500" : ""}
-    ${disabled ? "opacity-50" : ""}
-    ${leftIcon ? "pl-10" : ""}
-    ${rightIcon || (type === "password" && showPasswordToggle) ? "pr-10" : ""}
-    ${className}
-  `
-    .trim()
-    .replace(/\s+/g, " ");
 
   return (
     <div className="w-full">
       {label && (
-        <label
-          htmlFor={id}
-          className={`block text-sm font-medium mb-1 ${
-            error ? "text-red-700" : "text-gray-700"
-          }`}
-        >
+        <Label htmlFor={id} className={cn("mb-1", error && "text-red-700")}>
           {label}
           {required && <span className="text-red-500 ml-1">*</span>}
-        </label>
+        </Label>
       )}
 
       <div className="relative">
@@ -128,12 +104,21 @@ export const Input: React.FC<InputProps> = ({
           </div>
         )}
 
-        <input
+        <ShadcnInput
           id={id}
           name={name}
           type={actualType}
           required={required}
-          className={baseClasses}
+          className={cn(
+            getVariantClasses(),
+            getSizeClasses(),
+            error &&
+              "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20 aria-invalid:ring-red-500/20 aria-invalid:border-red-500",
+            leftIcon && "pl-10",
+            (rightIcon || (type === "password" && showPasswordToggle)) &&
+              "pr-10",
+            className,
+          )}
           placeholder={placeholder}
           value={value}
           onChange={onChange}
@@ -144,6 +129,7 @@ export const Input: React.FC<InputProps> = ({
           maxLength={maxLength}
           minLength={minLength}
           pattern={pattern}
+          aria-invalid={error ? true : undefined}
         />
 
         {type === "password" && showPasswordToggle && (
@@ -151,6 +137,7 @@ export const Input: React.FC<InputProps> = ({
             type="button"
             className="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer"
             onClick={togglePasswordVisibility}
+            tabIndex={-1}
           >
             <div className="h-5 w-5 text-gray-400 hover:text-gray-600 transition-colors">
               {showPassword ? <EyeSlashIcon /> : <EyeIcon />}

@@ -1,23 +1,23 @@
-import { useEffect, useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { registerSchema, type RegisterFormData } from "@/schemas/authSchema";
-import { z } from "zod";
-import { LogoMain, ArrowLeftIcon } from "@/components/icons";
-import Input from "@/components/input";
-import { getButtonText } from "@/utils";
-import { Button } from "@/components/button";
-import { MultiOAuthButton } from "@/components/auth/MultiOAuthButton";
-import Checkbox from "@/components/checkbox/CheckBox";
-import DatePicker from "react-datepicker";
-import { getYear, getMonth } from "date-fns";
-import "react-datepicker/dist/react-datepicker.css";
+import { MultiOAuthButton } from '@/components/auth/MultiOAuthButton';
+import { Button } from '@/components/button';
+import Checkbox from '@/components/checkbox/CheckBox';
+import { ArrowLeftIcon, LogoMain } from '@/components/icons';
+import { Input } from '@/components/input';
+import { type RegisterFormData, registerSchema } from '@/schemas/authSchema';
+import { getButtonText } from '@/utils';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { getMonth, getYear } from 'date-fns';
+import { useEffect, useState } from 'react';
+import DatePicker from 'react-datepicker';
+import { z } from 'zod';
+import 'react-datepicker/dist/react-datepicker.css';
 
-export const Route = createFileRoute("/_auth/signup")({
+export const Route = createFileRoute('/_auth/signup')({
   component: RouteComponent,
 });
 
-type RegistrationStep = 1 | 2 | 3 | 4 | "loading" | "success";
-type Gender = "male" | "female" | null;
+type RegistrationStep = 1 | 2 | 3 | 4 | 'loading' | 'success';
+type Gender = 'male' | 'female' | null;
 
 interface RegistrationData {
   email: string;
@@ -32,13 +32,13 @@ interface RegistrationData {
 function RouteComponent() {
   const [currentStep, setCurrentStep] = useState<RegistrationStep>(1);
   const [registrationData, setRegistrationData] = useState<RegistrationData>({
-    email: "",
-    password: "",
+    email: '',
+    password: '',
     acceptedTerms: false,
     gender: null,
-    fullname: "",
+    fullname: '',
     birthday: null,
-    phoneNumber: "",
+    phoneNumber: '',
   });
 
   const updateRegistrationData = (data: Partial<RegistrationData>) => {
@@ -47,18 +47,18 @@ function RouteComponent() {
 
   const nextStep = () => {
     if (currentStep === 4) {
-      setCurrentStep("loading");
+      setCurrentStep('loading');
       // Simulate API call
       setTimeout(() => {
-        setCurrentStep("success");
+        setCurrentStep('success');
       }, 2000);
-    } else if (typeof currentStep === "number") {
+    } else if (typeof currentStep === 'number') {
       setCurrentStep((currentStep + 1) as RegistrationStep);
     }
   };
 
   const prevStep = () => {
-    if (typeof currentStep === "number" && currentStep > 1) {
+    if (typeof currentStep === 'number' && currentStep > 1) {
       setCurrentStep((currentStep - 1) as RegistrationStep);
     }
   };
@@ -97,9 +97,9 @@ function RouteComponent() {
             onNext={nextStep}
           />
         );
-      case "loading":
+      case 'loading':
         return <LoadingStep />;
-      case "success":
+      case 'success':
         return <SuccessStep />;
       default:
         return (
@@ -115,7 +115,7 @@ function RouteComponent() {
   return (
     <div className="w-full max-w-md relative">
       {/* Back Arrow - Show only when step > 1 */}
-      {typeof currentStep === "number" && currentStep > 1 && (
+      {typeof currentStep === 'number' && currentStep > 1 && (
         <button
           onClick={prevStep}
           className="absolute -top-12 left-0 p-2 text-gray-600 hover:text-gray-800 transition-colors"
@@ -145,10 +145,10 @@ function Step1EmailPassword({ data, updateData, onNext }: StepProps) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
     } catch (error) {
       if (error instanceof z.ZodError) {
-        const errorMessage = error.issues[0]?.message || "Invalid input";
+        const errorMessage = error.issues[0]?.message || 'Invalid input';
         setErrors((prev) => ({ ...prev, [field]: errorMessage }));
       } else {
-        setErrors((prev) => ({ ...prev, [field]: "Validation failed" }));
+        setErrors((prev) => ({ ...prev, [field]: 'Validation failed' }));
       }
     }
   };
@@ -169,7 +169,7 @@ function Step1EmailPassword({ data, updateData, onNext }: StepProps) {
       });
       setErrors(fieldErrors);
       setIsSubmitting(false);
-      console.log("tes");
+      console.log('tes');
       return;
     }
 
@@ -196,7 +196,7 @@ function Step1EmailPassword({ data, updateData, onNext }: StepProps) {
             placeholder="อีเมล"
             value={data.email}
             onChange={(e) => updateData({ email: e.target.value })}
-            onBlur={() => validateField("email", data.email)}
+            onBlur={() => validateField('email', data.email)}
             variant="rounded"
             size="md"
             required
@@ -210,7 +210,7 @@ function Step1EmailPassword({ data, updateData, onNext }: StepProps) {
             placeholder="รหัสผ่าน"
             value={data.password}
             onChange={(e) => updateData({ password: e.target.value })}
-            onBlur={() => validateField("password", data.password)}
+            onBlur={() => validateField('password', data.password)}
             variant="rounded"
             size="md"
             required
@@ -221,7 +221,7 @@ function Step1EmailPassword({ data, updateData, onNext }: StepProps) {
         </div>
 
         <Button type="submit" disabled={isSubmitting} variant="primary">
-          {isSubmitting ? "กำลังดำเนินการ..." : getButtonText("signup")}
+          {isSubmitting ? 'กำลังดำเนินการ...' : getButtonText('signup')}
         </Button>
       </form>
 
@@ -273,7 +273,7 @@ function Step2Terms({ data, updateData, onNext }: StepProps) {
             name="accept-terms"
             label="ฉันยอมรับข้อกำหนดและเงื่อนไขการใช้งาน"
             checked={data.acceptedTerms}
-            onChange={(e) => updateData({ acceptedTerms: e.target.checked })}
+            onChange={(e) => updateData({ acceptedTerms: e })}
             required
           />
         </div>
@@ -316,11 +316,11 @@ function Step3Gender({ data, updateData, onNext }: StepProps) {
           {/* Male Option */}
           <div
             className={`cursor-pointer p-4 rounded-lg border-2 transition-all ${
-              data.gender === "male"
-                ? "border-[#584CF4] bg-[#584CF4]/10"
-                : "border-gray-200 hover:border-gray-300"
+              data.gender === 'male'
+                ? 'border-[#584CF4] bg-[#584CF4]/10'
+                : 'border-gray-200 hover:border-gray-300'
             }`}
-            onClick={() => handleGenderSelect("male")}
+            onClick={() => handleGenderSelect('male')}
           >
             <div className="flex flex-col items-center">
               <div className="w-20 h-20 mb-3 bg-blue-100 rounded-full flex items-center justify-center">
@@ -343,11 +343,11 @@ function Step3Gender({ data, updateData, onNext }: StepProps) {
           {/* Female Option */}
           <div
             className={`cursor-pointer p-4 rounded-lg border-2 transition-all ${
-              data.gender === "female"
-                ? "border-[#584CF4] bg-[#584CF4]/10"
-                : "border-gray-200 hover:border-gray-300"
+              data.gender === 'female'
+                ? 'border-[#584CF4] bg-[#584CF4]/10'
+                : 'border-gray-200 hover:border-gray-300'
             }`}
-            onClick={() => handleGenderSelect("female")}
+            onClick={() => handleGenderSelect('female')}
           >
             <div className="flex flex-col items-center">
               <div className="w-20 h-20 mb-3 bg-pink-100 rounded-full flex items-center justify-center">
@@ -379,27 +379,27 @@ function Step3Gender({ data, updateData, onNext }: StepProps) {
 // Step 4: Personal Information
 function Step4PersonalInfo({ data, updateData, onNext }: StepProps) {
   const [selectedDate, setSelectedDate] = useState<Date | null>(
-    data.birthday || new Date()
+    data.birthday || new Date(),
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const years = Array.from(
     { length: getYear(new Date()) - 1990 + 1 },
-    (_, i) => 1990 + i
+    (_, i) => 1990 + i,
   );
   const months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -464,12 +464,12 @@ function Step4PersonalInfo({ data, updateData, onNext }: StepProps) {
                     disabled={prevMonthButtonDisabled}
                     className="p-1 hover:bg-gray-100 rounded"
                   >
-                    {"<"}
+                    {'<'}
                   </button>
                   <select
                     value={getYear(date)}
                     onChange={({ target: { value } }) =>
-                      changeYear(parseInt(value))
+                      changeYear(Number.parseInt(value))
                     }
                     className="px-2 py-1 border rounded text-sm"
                   >
@@ -498,7 +498,7 @@ function Step4PersonalInfo({ data, updateData, onNext }: StepProps) {
                     disabled={nextMonthButtonDisabled}
                     className="p-1 hover:bg-gray-100 rounded"
                   >
-                    {">"}
+                    {'>'}
                   </button>
                 </div>
               )}
@@ -535,7 +535,7 @@ function Step4PersonalInfo({ data, updateData, onNext }: StepProps) {
           disabled={!isFormValid || isSubmitting}
           variant="primary"
         >
-          {isSubmitting ? "กำลังดำเนินการ..." : "สมัครสมาชิก"}
+          {isSubmitting ? 'กำลังดำเนินการ...' : 'สมัครสมาชิก'}
         </Button>
       </form>
     </>
@@ -563,7 +563,7 @@ function SuccessStep() {
 
   useEffect(() => {
     const t = setTimeout(() => {
-      navigate({ to: "/dashboard" });
+      navigate({ to: '/dashboard' });
     }, 1200);
     return () => clearTimeout(t);
   }, [navigate]);
@@ -592,7 +592,7 @@ function SuccessStep() {
       <button
         type="button"
         className="btn btn-primary mt-6"
-        onClick={() => navigate({ to: "/dashboard" })}
+        onClick={() => navigate({ to: '/dashboard' })}
       >
         ไปที่แดชบอร์ดทันที
       </button>

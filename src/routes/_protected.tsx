@@ -21,10 +21,10 @@ export const Route = createFileRoute("/_protected")({
 });
 
 function ProtectedLayoutComponent() {
-	const { user, logout } = useAuth();
+	const { user } = useAuth();
 
 	return (
-		<MainLayout user={user} onLogout={logout}>
+		<MainLayout user={user}>
 			<Outlet />
 		</MainLayout>
 	);

@@ -1,19 +1,24 @@
 // import { MultiOAuthButton } from "@/components/auth/MultiOAuthButton";
-import { MultiOAuthButton } from "@/components/auth/MultiOAuthButton";
-import { Input } from "@/components/input/Input";
-import { selectName, setMember } from "@/infrastructure/store/memberSlice";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useDispatch, useSelector } from "react-redux";
-import { useState } from "react";
-import { loginSchema, type LoginFormData } from "@/schemas/authSchema";
-import { z } from "zod";
-import { getButtonText } from "@/utils";
-import Checkbox from "@/components/checkbox/CheckBox";
-import Button from "@/components/button/Button";
-import { LogoMain } from "@/components/icons/LogoMain";
-import { useAuth } from "@/hook/useAuth";
+import { MultiOAuthButton } from '@/components/auth/MultiOAuthButton';
+import Button from '@/components/button/Button';
+import Checkbox from '@/components/checkbox/CheckBox';
+import { LogoMain } from '@/components/icons/LogoMain';
+import { Input } from '@/components/input/Input';
+import { useAuth } from '@/hook/useAuth';
+import { selectName, setMember } from '@/infrastructure/store/memberSlice';
+import { type LoginFormData, loginSchema } from '@/schemas/authSchema';
+import { getButtonText } from '@/utils';
+import { Link, createFileRoute, useNavigate, useSearch } from '@tanstack/react-router';
+import { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { z } from 'zod';
 
-export const Route = createFileRoute("/_auth/login")({
+export const Route = createFileRoute('/_auth/login')({
+  validateSearch: (search: Record<string, unknown>) => {
+    return {
+      redirect: (search.redirect as string) || '/dashboard',
+    }
+  },
   component: RouteComponent,
 });
 
@@ -22,9 +27,10 @@ function RouteComponent() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { login } = useAuth();
+  const { redirect } = useSearch({ from: '/_auth/login' });
   //   state
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Partial<LoginFormData>>({});
@@ -36,11 +42,27 @@ function RouteComponent() {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
     } catch (error) {
       if (error instanceof z.ZodError) {
-        const errorMessage = error.issues[0]?.message || "Invalid input";
+        const errorMessage = error.issues[0]?.message || 'Invalid input';
         setErrors((prev) => ({ ...prev, [field]: errorMessage }));
       } else {
-        setErrors((prev) => ({ ...prev, [field]: "Validation failed" }));
+        setErrors((prev) => ({ ...prev, [field]: 'Validation failed' }));
       }
+    }
+  };
+
+  // Mock login bypass for development
+  const handleMockLogin = async () => {
+    setIsSubmitting(true);
+    try {
+      // Mock user login with test email
+      await login('test@example.com');
+      console.log('Mock login successful, redirecting to:', redirect);
+      // Redirect to the intended page
+      navigate({ to: redirect });
+    } catch (error) {
+      console.error('Mock login failed:', error);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -68,14 +90,14 @@ function RouteComponent() {
 
     try {
       // Here you would call your login API
-      console.log("Valid form data:", result.data);
+      console.log('Valid form data:', result.data);
       // await loginAPI(result.data);
       // Update auth context with user info
       await login(email);
-      // On successful login, redirect to dashboard
-      navigate({ to: "/dashboard" });
+      // On successful login, redirect to the intended page or dashboard
+      navigate({ to: redirect });
     } catch (error) {
-      console.error("Login failed:", error);
+      console.error('Login failed:', error);
     } finally {
       setIsSubmitting(false);
     }
@@ -103,7 +125,7 @@ function RouteComponent() {
               placeholder="อีเมล"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              onBlur={() => validateField("email", email)}
+              onBlur={() => validateField('email', email)}
               variant="rounded"
               size="md"
               required
@@ -117,7 +139,7 @@ function RouteComponent() {
               placeholder="รหัสผ่าน"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              onBlur={() => validateField("password", password)}
+              onBlur={() => validateField('password', password)}
               variant="rounded"
               size="md"
               required
@@ -135,7 +157,7 @@ function RouteComponent() {
                 className=" w-1/2"
                 size="sm"
                 checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
+                onChange={(e) => setRememberMe(e)}
               />
               {/* forgot password */}
               <div className="text-[#584CF4] text-base">
@@ -147,9 +169,25 @@ function RouteComponent() {
 
           {/* Submit button */}
           <Button type="submit" disabled={isSubmitting} variant="primary">
-            {isSubmitting ? "กำลังเข้าสู่ระบบ..." : getButtonText("login")}
+            {isSubmitting ? 'กำลังเข้าสู่ระบบ...' : getButtonText('login')}
           </Button>
         </form>
+
+        {/* Mock Login Bypass for Development */}
+        <div className="mt-4">
+          <Button 
+            type="button" 
+            onClick={handleMockLogin}
+            disabled={isSubmitting}
+            variant="secondary"
+            className="w-full"
+          >
+            {isSubmitting ? 'กำลังเข้าสู่ระบบ...' : '🚀 Mock Login (Dev Only)'}
+          </Button>
+          <p className="text-xs text-gray-500 text-center mt-2">
+            Click to bypass login for testing
+          </p>
+        </div>
 
         <MultiOAuthButton mode="signup" />
       </div>

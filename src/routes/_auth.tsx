@@ -12,7 +12,7 @@ function RouteComponent() {
   const isAuthForm = pathname === "/login" || pathname === "/signup";
 
   const containerClasses = isAuthForm
-    ? "flex justify-center h-screen px-4 pt-24 pb-6"
+    ? "flex justify-center h-screen px-4 pt-16 pb-6"
     : "flex items-center justify-center px-4";
 
   return (

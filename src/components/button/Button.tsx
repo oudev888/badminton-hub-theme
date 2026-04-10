@@ -1,4 +1,7 @@
 import React from "react";
+import { Button as ShadcnButton } from "@/components/ui/button";
+import { Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface ButtonProps {
   type?: "button" | "submit" | "reset";
@@ -25,65 +28,33 @@ export const Button: React.FC<ButtonProps> = ({
 }) => {
   const isDisabled = disabled || isLoading;
 
-  // Base classes that apply in all states
-  const baseClasses = `
-    btn
-    flex
-    justify-center
-    items-center
-    py-2
-    px-4
-    font-semibold
-    rounded-sm
-    focus:outline-none
-    focus:ring-2
-    focus:ring-offset-2
-    focus:ring-indigo-500
-    transition-colors
-    duration-200
-  `;
-
-  // Classes for different variants (when NOT disabled)
-  const getVariantClasses = () => {
-    switch (variant) {
-      case "secondary":
-        return "bg-white text-[#584CF4] hover:bg-gray-200 border border-gray-300";
-      case "primary":
-      default:
-        return "border border-[#584CF4] bg-[#584CF4] text-white hover:bg-[#4A3FE7]";
-    }
-  };
-
-  // Specific classes for the disabled state
-  const disabledClasses =
-    "!bg-gray-300 text-gray-500 border-gray-200 cursor-not-allowed";
-
-  // Combine classes logically
-  const combinedClasses = `
-    ${baseClasses}
-    ${fullWidth ? "w-full" : ""}
-    ${isDisabled ? disabledClasses : getVariantClasses()}
-    ${className}
-  `
-    .trim()
-    .replace(/\s+/g, " ");
+  // Map custom variants to shadcn variants
+  const shadcnVariant = variant === "secondary" ? "outline" : "default";
 
   return (
-    <button
+    <ShadcnButton
       type={type}
       onClick={onClick}
       disabled={isDisabled}
-      className={combinedClasses}
+      variant={shadcnVariant}
+      className={cn(
+        fullWidth && "w-full",
+        variant === "primary" &&
+          "bg-[#584CF4] hover:bg-[#4A3FE7] border-[#584CF4]",
+        variant === "secondary" &&
+          "text-[#584CF4] border-gray-300 hover:bg-gray-100",
+        className,
+      )}
     >
       {isLoading ? (
         <>
-          <span className="loading loading-spinner" />
-          {loadingText && <span className="ml-2">{loadingText}</span>}
+          <Loader2 className="animate-spin" />
+          {loadingText && <span>{loadingText}</span>}
         </>
       ) : (
         children
       )}
-    </button>
+    </ShadcnButton>
   );
 };
 
